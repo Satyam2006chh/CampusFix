@@ -179,6 +179,93 @@
         <p class="auth-footer-note">© 2026 CampusFix. All rights reserved.</p>
       </div>
 
+      <!-- ── STUDENT GOOGLE LOGIN PANEL ── -->
+      <div class="auth-panel hidden" id="studentGooglePanel">
+        <button class="back-btn" onclick="showPortalSelect()">← Back to portals</button>
+
+        <div class="login-role-badge">Student Portal</div>
+        <h2 class="auth-panel-title">Student Sign In</h2>
+
+        <!-- Instructions box -->
+        <div style="background:var(--accent-light);border:1px solid rgba(99,102,241,0.25);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:24px;">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">How to sign in</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.84rem;color:var(--text-secondary);">
+              <span style="width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">1</span>
+              Click <strong style="color:var(--text-primary);">"Continue with Google"</strong> below
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.84rem;color:var(--text-secondary);">
+              <span style="width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</span>
+              Select your <strong style="color:var(--text-primary);">@chitkara.edu.in</strong> college email
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.84rem;color:var(--text-secondary);">
+              <span style="width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">3</span>
+              First time? Fill your <strong style="color:var(--text-primary);">Roll No &amp; Department</strong> once
+            </div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(99,102,241,0.15);font-size:0.78rem;color:var(--text-muted);">
+            Only <strong>@chitkara.edu.in</strong> email addresses are permitted. Personal Gmail accounts will be rejected.
+          </div>
+        </div>
+
+        <!-- Who can access -->
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
+          <span style="display:inline-flex;align-items:center;gap:5px;background:var(--bg-surface-2);border:1px solid var(--border);border-radius:var(--radius-full);padding:4px 12px;font-size:0.76rem;color:var(--text-secondary);">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Chitkara University Students
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:5px;background:var(--success-bg);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-full);padding:4px 12px;font-size:0.76rem;color:var(--success);">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Google verified identity
+          </span>
+        </div>
+
+        <!-- Google Sign In Button -->
+        <div id="googleSignInError" class="form-error hidden" style="margin-bottom:14px;"></div>
+
+        <div id="gsiButtonContainer" style="width:100%;display:flex;justify-content:center;"></div>
+
+        <div style="margin-top:16px;text-align:center;">
+          <div id="googleSignInLoading" class="hidden" style="font-size:0.84rem;color:var(--text-muted);padding:12px;">
+            Verifying your Google account...
+          </div>
+        </div>
+
+        <p class="auth-footer-note" style="margin-top:24px;">© 2026 CampusFix. All rights reserved.</p>
+      </div>
+
+      <!-- ── STUDENT PROFILE COMPLETION (first time only) ── -->
+      <div class="auth-panel hidden" id="studentProfilePanel">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:var(--accent);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h2 class="auth-panel-title" style="margin-bottom:4px;">Complete Your Profile</h2>
+          <p style="font-size:0.84rem;color:var(--text-muted);" id="googleUserEmailDisplay">One time setup — only asked once.</p>
+        </div>
+
+        <form id="profileCompletionForm" onsubmit="handleProfileCompletion(event)">
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="profileRollNo">Roll Number</label>
+            <input type="text" id="profileRollNo" placeholder="e.g. 2410993396" required />
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="profileDept">Department / Branch</label>
+            <input type="text" id="profileDept" placeholder="e.g. Computer Science Engineering" required />
+          </div>
+          <div class="form-group" style="margin-bottom:20px;">
+            <label for="profilePhone">Phone Number</label>
+            <input type="tel" id="profilePhone" placeholder="e.g. 9876543210" required />
+          </div>
+          <div id="profileError" class="form-error hidden" style="margin-bottom:14px;"></div>
+          <button type="submit" class="btn-primary btn-full" id="profileSubmitBtn">
+            <span id="profileSubmitBtnText">Save &amp; Go to Dashboard →</span>
+          </button>
+        </form>
+
+        <p class="auth-footer-note" style="margin-top:20px;">© 2026 CampusFix. All rights reserved.</p>
+      </div>
+
       <!-- Forgot Password Flow Panel -->
       <div class="auth-panel hidden" id="forgotPasswordPanel">
         <button class="back-btn" onclick="backToLoginFromForgot()">← Back to Sign In</button>
@@ -289,6 +376,7 @@
     </div>
   </div>
 
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="../js/auth.js"></script>
   <script>
     (function() {

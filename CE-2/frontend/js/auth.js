@@ -4,13 +4,12 @@ const BASE_URL = window.__API_BASE__ || (
     : `${window.location.origin}/api`
 );
 const INTERNAL_COLLEGE_DOMAIN = 'chitkara.edu.in';
+const GOOGLE_CLIENT_ID = '909661334727-r6l3hh81129d8l9jfra856f7ok4pc7qs.apps.googleusercontent.com';
 
 let selectedRole = '';
-let forgotState = {
-  email: '',
-  otp: ''
-};
+let forgotState = { email: '', otp: '' };
 let forgotTimerInterval = null;
+let pendingGoogleUser = null; // stores google user data during profile completion
 
 const ROLE_CONFIG = {
   admin: {
@@ -45,32 +44,168 @@ const ROLE_CONFIG = {
 
 function showLogin(role) {
   selectedRole = role || 'student';
-  const cfg = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.student;
 
+  // Student uses Google Sign-In — show separate panel
+  if (selectedRole === 'student') {
+    hideAllPanels();
+    document.getElementById('studentGooglePanel').classList.remove('hidden');
+    // Initialize Google Sign-In button
+    setTimeout(initGoogleSignIn, 100);
+    return;
+  }
+
+  const cfg = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.admin;
   document.getElementById('loginRoleBadge').textContent = cfg.label;
   document.getElementById('loginTitle').textContent = cfg.title;
   document.getElementById('loginSubtitle').textContent = cfg.subtitle;
 
   const signupLink = document.getElementById('signupLink');
-  if (signupLink) signupLink.classList.toggle('hidden', !cfg.showSignup);
+  if (signupLink) signupLink.classList.add('hidden');
 
-  document.getElementById('portalSelect').classList.add('hidden');
-  const forgotPanel = document.getElementById('forgotPasswordPanel');
-  if (forgotPanel) forgotPanel.classList.add('hidden');
-
+  hideAllPanels();
   document.getElementById('loginPanel').classList.remove('hidden');
-
   document.getElementById('loginPassword').value = '';
   document.getElementById('loginError').classList.add('hidden');
 }
 
+function hideAllPanels() {
+  ['portalSelect','loginPanel','forgotPasswordPanel','studentGooglePanel','studentProfilePanel']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+}
+
 function showPortalSelect() {
+  hideAllPanels();
   document.getElementById('portalSelect').classList.remove('hidden');
-  document.getElementById('loginPanel').classList.add('hidden');
-  const forgotPanel = document.getElementById('forgotPasswordPanel');
-  if (forgotPanel) forgotPanel.classList.add('hidden');
   selectedRole = '';
   clearInterval(forgotTimerInterval);
+}
+
+// ─── GOOGLE SIGN-IN ───────────────────────────────────────────
+
+function initGoogleSignIn() {
+  const container = document.getElementById('gsiButtonContainer');
+  if (!container || !window.google) return;
+  container.innerHTML = '';
+
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true,
+  });
+
+  google.accounts.id.renderButton(container, {
+    theme: 'outline',
+    size: 'large',
+    width: container.offsetWidth || 360,
+    text: 'continue_with',
+    shape: 'rectangular',
+    logo_alignment: 'left',
+  });
+}
+
+async function handleGoogleCredential(response) {
+  const errorEl = document.getElementById('googleSignInError');
+  const loadingEl = document.getElementById('googleSignInLoading');
+  errorEl.classList.add('hidden');
+  loadingEl.classList.remove('hidden');
+
+  try {
+    // Send Google ID token to backend
+    const res = await fetch(`${BASE_URL}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      loadingEl.classList.add('hidden');
+      errorEl.textContent = data.message || 'Google sign-in failed. Use your @chitkara.edu.in account.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+
+    if (data.needsProfile) {
+      // First time user — show profile completion
+      pendingGoogleUser = { token: data.tempToken, name: data.name, email: data.email };
+      hideAllPanels();
+      document.getElementById('googleUserEmailDisplay').textContent = `Signed in as ${data.email}`;
+      document.getElementById('studentProfilePanel').classList.remove('hidden');
+      loadingEl.classList.add('hidden');
+      return;
+    }
+
+    // Existing user — login complete
+    sessionStorage.setItem('cf_token', data.token);
+    sessionStorage.setItem('cf_user', JSON.stringify(data.user));
+    sessionStorage.setItem('cf_role', 'student');
+    window.location.href = ROLE_CONFIG.student.redirect;
+
+  } catch (err) {
+    loadingEl.classList.add('hidden');
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.remove('hidden');
+  }
+}
+
+async function handleProfileCompletion(e) {
+  e.preventDefault();
+  const errorEl = document.getElementById('profileError');
+  const btn = document.getElementById('profileSubmitBtn');
+  const btnText = document.getElementById('profileSubmitBtnText');
+  errorEl.classList.add('hidden');
+
+  const roll_no = document.getElementById('profileRollNo').value.trim();
+  const department = document.getElementById('profileDept').value.trim();
+  const phone = document.getElementById('profilePhone').value.trim();
+
+  if (!roll_no || !department || !phone) {
+    errorEl.textContent = 'All fields are required.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  btnText.textContent = 'Saving...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${BASE_URL}/auth/google/complete-profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tempToken: pendingGoogleUser.tempToken,
+        roll_no,
+        department,
+        phone,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorEl.textContent = data.message || 'Failed to save profile.';
+      errorEl.classList.remove('hidden');
+      btnText.textContent = 'Save & Go to Dashboard →';
+      btn.disabled = false;
+      return;
+    }
+
+    sessionStorage.setItem('cf_token', data.token);
+    sessionStorage.setItem('cf_user', JSON.stringify(data.user));
+    sessionStorage.setItem('cf_role', 'student');
+    window.location.href = ROLE_CONFIG.student.redirect;
+
+  } catch (err) {
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.remove('hidden');
+    btnText.textContent = 'Save & Go to Dashboard →';
+    btn.disabled = false;
+  }
 }
 
 function togglePassword() {
