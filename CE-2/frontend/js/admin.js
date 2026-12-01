@@ -1758,40 +1758,40 @@ async function openLeaveAdvisorModal(leaveId) {
     const reasonsHtml = (res.reasons || []).map(r => `<li style="margin-bottom:6px;">${r}</li>`).join('');
 
     const contentHtml = `
-      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
         <div>
-          <h4 style="margin:0; font-size:1.02rem; font-weight:700; color:var(--text-primary);">${res.applicant}</h4>
-          <span style="font-size:0.78rem; color:var(--text-muted);">${res.department} &nbsp;|&nbsp; ${res.dates}</span>
+          <div style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">${res.applicant}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">${res.department} &nbsp;&middot;&nbsp; ${res.dates}</div>
         </div>
-        <span style="padding:4px 10px; border-radius:20px; font-weight:700; font-size:0.8rem; background:rgba(255,255,255,0.06); color:${riskColor}; border:1px solid ${riskColor};">
-          ${res.riskLevel} Staffing Risk
+        <span style="flex-shrink:0;padding:5px 14px;border-radius:var(--radius-full);font-weight:700;font-size:0.78rem;background:${res.riskLevel === 'High' ? 'var(--danger-bg)' : res.riskLevel === 'Medium' ? 'var(--warning-bg)' : 'var(--success-bg)'};color:${riskColor};border:1px solid ${riskColor};">
+          ${res.riskLevel} Risk
         </span>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
-          <span style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block;">Active Dept Tickets</span>
-          <strong style="font-size:1.1rem; color:var(--text-primary);">${res.openTickets}</strong>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+        <div style="background:var(--bg-surface-2);padding:14px 16px;border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:6px;">Active Dept Tickets</div>
+          <div style="font-size:1.6rem;font-weight:800;color:var(--text-primary);letter-spacing:-0.03em;">${res.openTickets}</div>
         </div>
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
-          <span style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block;">Overlapping Leaves</span>
-          <strong style="font-size:1.1rem; color:var(--text-primary);">${res.overlappingLeavesCount}</strong>
+        <div style="background:var(--bg-surface-2);padding:14px 16px;border-radius:var(--radius);border:1px solid var(--border);">
+          <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:6px;">Overlapping Leaves</div>
+          <div style="font-size:1.6rem;font-weight:800;color:var(--text-primary);letter-spacing:-0.03em;">${res.overlappingLeavesCount}</div>
         </div>
       </div>
 
-      <div style="margin-bottom:14px;">
-        <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:6px;">Workforce Context:</span>
-        <ul style="padding-left:18px; margin:0; font-size:0.83rem; color:var(--text-secondary); line-height:1.5;">
-          ${reasonsHtml}
+      <div style="margin-bottom:16px;">
+        <div style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Workforce Context</div>
+        <ul style="padding-left:16px;margin:0;display:flex;flex-direction:column;gap:6px;">
+          ${(res.reasons || []).map(r => `<li style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">${r}</li>`).join('')}
         </ul>
       </div>
 
-      <div style="background:rgba(99,102,241,0.08); border-left:3px solid var(--accent); padding:10px 12px; border-radius:6px; font-size:0.83rem; color:var(--text-primary); line-height:1.4;">
-        <strong>AI Recommendation:</strong> ${res.recommendation}
+      <div style="background:var(--accent-light);border-left:3px solid var(--accent);padding:12px 14px;border-radius:var(--radius);font-size:0.84rem;color:var(--text-primary);line-height:1.5;">
+        <strong style="color:var(--accent);">Recommendation:</strong> ${res.recommendation}
       </div>
     `;
 
-    showCustomAlert('✨ AI Staffing Capacity Advisor', contentHtml);
+    showCustomAlert('Staffing Capacity Analysis', contentHtml);
     // Render HTML inside the modal alert
     const alertMsg = document.getElementById('globalAlertMsg');
     if (alertMsg) alertMsg.innerHTML = contentHtml;
