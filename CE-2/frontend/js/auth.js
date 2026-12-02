@@ -132,7 +132,9 @@ async function handleGoogleCredential(response) {
 
     if (data.needsProfile) {
       // First time user — show profile completion
-      pendingGoogleUser = { token: data.tempToken, name: data.name, email: data.email };
+      pendingGoogleUser = { tempToken: data.tempToken, name: data.name, email: data.email };
+      // Also store in sessionStorage in case of page refresh
+      sessionStorage.setItem('cf_pending_google', JSON.stringify(pendingGoogleUser));
       hideAllPanels();
       document.getElementById('googleUserEmailDisplay').textContent = `Signed in as ${data.email}`;
       document.getElementById('studentProfilePanel').classList.remove('hidden');
@@ -170,6 +172,20 @@ async function handleProfileCompletion(e) {
     return;
   }
 
+  // Restore pendingGoogleUser from sessionStorage if lost (e.g. page navigation)
+  if (!pendingGoogleUser || !pendingGoogleUser.tempToken) {
+    const saved = sessionStorage.getItem('cf_pending_google');
+    if (saved) {
+      try { pendingGoogleUser = JSON.parse(saved); } catch {}
+    }
+  }
+
+  if (!pendingGoogleUser || !pendingGoogleUser.tempToken) {
+    errorEl.textContent = 'Session expired. Please sign in with Google again.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
   btnText.textContent = 'Saving...';
   btn.disabled = true;
 
@@ -195,6 +211,7 @@ async function handleProfileCompletion(e) {
       return;
     }
 
+    sessionStorage.removeItem('cf_pending_google');
     sessionStorage.setItem('cf_token', data.token);
     sessionStorage.setItem('cf_user', JSON.stringify(data.user));
     sessionStorage.setItem('cf_role', 'student');
