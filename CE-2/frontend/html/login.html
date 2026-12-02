@@ -234,39 +234,6 @@
         <p class="auth-footer-note" style="margin-top:24px;">© 2026 CampusFix. All rights reserved.</p>
       </div>
 
-      <!-- ── STUDENT PROFILE COMPLETION (first time only) ── -->
-      <div class="auth-panel hidden" id="studentProfilePanel">
-        <div style="text-align:center;margin-bottom:24px;">
-          <div style="width:56px;height:56px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:var(--accent);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <h2 class="auth-panel-title" style="margin-bottom:4px;">Complete Your Profile</h2>
-          <p style="font-size:0.84rem;color:var(--text-muted);" id="googleUserEmailDisplay">One time setup — only asked once.</p>
-        </div>
-
-        <form id="profileCompletionForm" onsubmit="handleProfileCompletion(event)">
-          <div class="form-group" style="margin-bottom:16px;">
-            <label for="profileRollNo">Roll Number</label>
-            <input type="text" id="profileRollNo" placeholder="e.g. 2410993396" required />
-          </div>
-          <div class="form-group" style="margin-bottom:16px;">
-            <label for="profileDept">Department / Branch</label>
-            <input type="text" id="profileDept" placeholder="e.g. CSE, CSE-AI, MBA, ECE, ME..." required />
-            <span style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;display:block;">Write as you like — CSE / CSE-AI / B.Tech CSE etc.</span>
-          </div>
-          <div class="form-group" style="margin-bottom:20px;">
-            <label for="profilePhone">Phone Number</label>
-            <input type="tel" id="profilePhone" placeholder="e.g. 9876543210" required />
-          </div>
-          <div id="profileError" class="form-error hidden" style="margin-bottom:14px;"></div>
-          <button type="submit" class="btn-primary btn-full" id="profileSubmitBtn">
-            <span id="profileSubmitBtnText">Save &amp; Go to Dashboard →</span>
-          </button>
-        </form>
-
-        <p class="auth-footer-note" style="margin-top:20px;">© 2026 CampusFix. All rights reserved.</p>
-      </div>
-
       <!-- Forgot Password Flow Panel -->
       <div class="auth-panel hidden" id="forgotPasswordPanel">
         <button class="back-btn" onclick="backToLoginFromForgot()">← Back to Sign In</button>

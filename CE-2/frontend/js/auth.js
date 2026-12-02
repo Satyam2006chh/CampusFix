@@ -114,7 +114,6 @@ async function handleGoogleCredential(response) {
   loadingEl.classList.remove('hidden');
 
   try {
-    // Send Google ID token to backend
     const res = await fetch(`${BASE_URL}/auth/google`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -123,26 +122,15 @@ async function handleGoogleCredential(response) {
 
     const data = await res.json();
 
+    loadingEl.classList.add('hidden');
+
     if (!res.ok) {
-      loadingEl.classList.add('hidden');
       errorEl.textContent = data.message || 'Google sign-in failed. Use your @chitkara.edu.in account.';
       errorEl.classList.remove('hidden');
       return;
     }
 
-    if (data.needsProfile) {
-      // First time user — show profile completion
-      pendingGoogleUser = { tempToken: data.tempToken, name: data.name, email: data.email };
-      // Also store in sessionStorage in case of page refresh
-      sessionStorage.setItem('cf_pending_google', JSON.stringify(pendingGoogleUser));
-      hideAllPanels();
-      document.getElementById('googleUserEmailDisplay').textContent = `Signed in as ${data.email}`;
-      document.getElementById('studentProfilePanel').classList.remove('hidden');
-      loadingEl.classList.add('hidden');
-      return;
-    }
-
-    // Existing user — login complete
+    // Login complete — go to dashboard
     sessionStorage.setItem('cf_token', data.token);
     sessionStorage.setItem('cf_user', JSON.stringify(data.user));
     sessionStorage.setItem('cf_role', 'student');

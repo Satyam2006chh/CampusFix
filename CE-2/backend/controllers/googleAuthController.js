@@ -13,21 +13,20 @@ const generateToken = (id) =>
 // Temp tokens store for profile completion { email → { name, email, googleId } }
 const pendingProfiles = new Map();
 
-// @desc    Verify Google ID token, login or initiate profile completion
+// @desc    Verify Google ID token, login or create account directly
 // @route   POST /api/auth/google
 const googleSignIn = async (req, res) => {
   const { credential } = req.body;
   if (!credential) return res.status(400).json({ message: 'Google credential is required.' });
 
   try {
-    // Verify Google token
     const ticket = await client.verifyIdToken({
       idToken: credential,
       audience: CLIENT_ID,
     });
 
     const payload = ticket.getPayload();
-    const { email, name, sub: googleId, picture } = payload;
+    const { email, sub: googleId } = payload;
 
     // Block non-chitkara emails
     if (!email || !email.toLowerCase().endsWith(`@${CHITKARA_DOMAIN}`)) {
@@ -38,6 +37,11 @@ const googleSignIn = async (req, res) => {
 
     const emailLower = email.toLowerCase();
 
+    // Extract name from email: satyam3396.beai24 → satyam → Satyam
+    const localPart = emailLower.split('@')[0]; // satyam3396.beai24
+    const rawName = localPart.split(/[.\d]/)[0];  // satyam
+    const extractedName = rawName.charAt(0).toUpperCase() + rawName.slice(1); // Satyam
+
     // Check if user already exists
     const existing = await User.findOne({ email: emailLower, role: 'student' });
 
@@ -45,7 +49,6 @@ const googleSignIn = async (req, res) => {
       if (existing.is_active === 0) {
         return res.status(401).json({ message: 'Your account has been disabled. Contact Admin.' });
       }
-      // Existing user — return JWT
       const token = generateToken(existing._id || existing.id);
       return res.json({
         token,
@@ -59,15 +62,27 @@ const googleSignIn = async (req, res) => {
       });
     }
 
-    // New user — store temp and ask for profile completion
-    const tempToken = jwt.sign({ email: emailLower, name, googleId, picture }, process.env.JWT_SECRET, { expiresIn: '15m' });
-    pendingProfiles.set(emailLower, { name, email: emailLower, googleId, picture });
-
-    return res.json({
-      needsProfile: true,
-      tempToken,
-      name,
+    // New user — create account directly, no profile step needed
+    const user = await User.create({
+      name: extractedName,
       email: emailLower,
+      password: `google_oauth_${googleId}_${Date.now()}`,
+      roll_no: '',
+      phone: '',
+      role: 'student',
+      is_active: 1,
+    });
+
+    const token = generateToken(user._id || user.id);
+    return res.status(201).json({
+      token,
+      user: {
+        id: user._id || user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        is_active: user.is_active,
+      },
     });
 
   } catch (err) {
