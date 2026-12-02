@@ -167,7 +167,7 @@ async function handleProfileCompletion(e) {
   const phone = document.getElementById('profilePhone').value.trim();
 
   if (!roll_no || !department || !phone) {
-    errorEl.textContent = 'All fields are required.';
+    errorEl.textContent = 'Please fill all three fields — Roll No, Department, and Phone.';
     errorEl.classList.remove('hidden');
     return;
   }
@@ -181,8 +181,11 @@ async function handleProfileCompletion(e) {
   }
 
   if (!pendingGoogleUser || !pendingGoogleUser.tempToken) {
-    errorEl.textContent = 'Session expired. Please sign in with Google again.';
+    errorEl.textContent = 'Google session expired. Please go back and sign in with Google again.';
     errorEl.classList.remove('hidden');
+    // Show back button
+    hideAllPanels();
+    document.getElementById('studentGooglePanel').classList.remove('hidden');
     return;
   }
 
