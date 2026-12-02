@@ -1,7 +1,7 @@
 const BASE_URL = window.__API_BASE__ || (
-  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1')) && !window.location.port.includes('5000')
+  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1'))
     ? 'http://localhost:5000/api'
-    : `${window.location.origin}/api`
+    : 'https://campusfix-q2ix.onrender.com/api'
 );
 const INTERNAL_COLLEGE_DOMAIN = 'chitkara.edu.in';
 const GOOGLE_CLIENT_ID = '909661334727-r6l3hh81129d8l9jfra856f7ok4pc7qs.apps.googleusercontent.com';

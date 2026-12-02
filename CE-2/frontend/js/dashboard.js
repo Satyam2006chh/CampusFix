@@ -1,9 +1,9 @@
 
 
 const BASE_URL = window.__API_BASE__ || (
-  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1')) && !window.location.port.includes('5000')
+  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1'))
     ? 'http://localhost:5000/api'
-    : `${window.location.origin}/api`
+    : 'https://campusfix-q2ix.onrender.com/api'
 );
 
 
