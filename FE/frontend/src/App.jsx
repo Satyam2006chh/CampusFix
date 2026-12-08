@@ -9,10 +9,7 @@ import HomePage from './pages/HomePage.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
 import EmployeeDashboard from './pages/EmployeeDashboard.jsx';
 import DeptHeadDashboard from './pages/DeptHeadDashboard.jsx';
-
-function PlaceholderPage({ name }) {
-  return <div style={{ padding: '32px' }}>{name}</div>;
-}
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 export default function App() {
   return (
@@ -33,7 +30,7 @@ export default function App() {
               <Route path="/html/employee_dashboard.html" element={<Navigate to="/employee" replace />} />
               <Route path="/dept-head" element={<DeptHeadDashboard />} />
               <Route path="/html/dept_head_dashboard.html" element={<Navigate to="/dept-head" replace />} />
-              <Route path="/admin" element={<PlaceholderPage name="Admin Dashboard" />} />
+              <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/html/admin_dashboard.html" element={<Navigate to="/admin" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
