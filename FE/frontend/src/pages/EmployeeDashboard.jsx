@@ -4,7 +4,7 @@ import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import StatCard from '../components/StatCard.jsx';
 import { DeadlineBadge, StatusBadge } from '../components/StatusBadge.jsx';
 import Modal from '../components/Modal.jsx';
-import { BASE_URL, apiFetch } from '../api/client.js';
+import { apiFetch, logoutRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotification } from '../context/NotificationContext.jsx';
 import { MONTHS, formatDate, getCurrentPosition, getTimeCategory, isOnCampus } from '../utils/helpers.js';
@@ -252,10 +252,7 @@ export default function EmployeeDashboard() {
   }, [currentUser, navigate, loadOverviewStats, loadTasks, loadAttendance, loadLeaves, loadPayslips, startBackgroundLocationCheck]);
 
   const handleLogout = () => {
-    fetch(`${BASE_URL}/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` }
-    }).catch(() => {});
+    logoutRequest(token);
     clearSession();
     navigate('/login');
   };

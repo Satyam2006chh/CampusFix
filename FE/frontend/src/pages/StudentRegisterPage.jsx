@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BASE_URL } from '../api/client.js';
+import { publicPost } from '../api/client.js';
 import AuthLeftPanel from '../components/AuthLeftPanel.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import PasswordMeter from '../components/PasswordMeter.jsx';
@@ -109,14 +109,13 @@ export default function StudentRegisterPage() {
     setRegLoading(true);
 
     try {
-      const res = await fetch(`${BASE_URL}/auth/send-registration-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmedData.email, name: trimmedData.name, phone: trimmedData.phone })
+      const { ok, data } = await publicPost('/auth/send-registration-otp', {
+        email: trimmedData.email,
+        name: trimmedData.name,
+        phone: trimmedData.phone
       });
-      const data = await res.json();
 
-      if (res.ok && data.success) {
+      if (ok && data.success) {
         setStep('otp');
         setOtpError('');
         setOtpValues(['', '', '', '', '', '']);
@@ -155,14 +154,9 @@ export default function StudentRegisterPage() {
     setVerifyBtnText('Verifying & Registering...');
 
     try {
-      const res = await fetch(`${BASE_URL}/auth/verify-and-register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...pendingData, otp })
-      });
-      const data = await res.json();
+      const { ok, data } = await publicPost('/auth/verify-and-register', { ...pendingData, otp });
 
-      if (res.ok && data.success) {
+      if (ok && data.success) {
         setVerifyBtnText('✓ Verified! Redirecting to login...');
         setVerifyBtnSuccess(true);
         if (timerRef.current) clearInterval(timerRef.current);
@@ -191,16 +185,11 @@ export default function StudentRegisterPage() {
     setOtpError('');
 
     try {
-      const res = await fetch(`${BASE_URL}/auth/send-registration-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: pendingData.email,
-          name: pendingData.name
-        })
+      const { ok, data } = await publicPost('/auth/send-registration-otp', {
+        email: pendingData.email,
+        name: pendingData.name
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      if (ok && data.success) {
         setResendText('Code Sent!');
         startCountdown(10 * 60);
         setOtpValues(['', '', '', '', '', '']);

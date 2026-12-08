@@ -10,6 +10,16 @@ export const BASE_URL =
   (typeof window !== 'undefined' && window.__API_BASE__) ||
   DEFAULT_BASE_URL;
 
+export async function publicPost(endpoint, body) {
+  const response = await fetch(`${BASE_URL}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  return { ok: response.ok, status: response.status, data };
+}
+
 export async function apiFetch(endpoint, options = {}) {
   const token = sessionStorage.getItem('cf_token');
   const headers = {
@@ -35,4 +45,11 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   return data;
+}
+
+export function logoutRequest(token) {
+  return fetch(`${BASE_URL}/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  }).catch(() => {});
 }

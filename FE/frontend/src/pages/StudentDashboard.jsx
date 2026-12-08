@@ -4,7 +4,7 @@ import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import StatCard from '../components/StatCard.jsx';
 import { StatusBadge } from '../components/StatusBadge.jsx';
 import Modal from '../components/Modal.jsx';
-import { BASE_URL, apiFetch } from '../api/client.js';
+import { apiFetch, logoutRequest, publicPost } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotification } from '../context/NotificationContext.jsx';
 import { formatDate } from '../utils/helpers.js';
@@ -119,10 +119,7 @@ export default function StudentDashboard() {
   }, [currentUser, navigate, loadLocations, loadComplaintsAndStats]);
 
   const handleLogout = () => {
-    fetch(`${BASE_URL}/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` }
-    }).catch(() => {});
+    logoutRequest(token);
     clearSession();
     navigate('/login');
   };
@@ -156,13 +153,8 @@ export default function StudentDashboard() {
     setAiIntakeLoading(true);
 
     try {
-      const res = await fetch(`${BASE_URL}/ai/analyze`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: text })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const { ok, data } = await publicPost('/ai/analyze', { description: text });
+      if (ok && data.success) {
         if (data.title) setCTitle(data.title);
         if (data.category) {
           const validCats = ['Electrical', 'Water', 'Civil', 'IT', 'Cleaning', 'Security', 'Hostel'];
@@ -223,18 +215,13 @@ export default function StudentDashboard() {
       : '';
 
     try {
-      const res = await fetch(`${BASE_URL}/ai/polish`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: cTitle.trim(),
-          description: text,
-          category: cCategory,
-          location: locationText
-        })
+      const { ok, data } = await publicPost('/ai/polish', {
+        title: cTitle.trim(),
+        description: text,
+        category: cCategory,
+        location: locationText
       });
-      const data = await res.json();
-      if (res.ok && data.success && data.polishedText) {
+      if (ok && data.success && data.polishedText) {
         setCDesc(data.polishedText);
         setPolishBtnText('✓ Polished!');
         setShowUndoAi(true);
@@ -330,16 +317,11 @@ export default function StudentDashboard() {
     setCSubmitText('Analyzing issue...');
 
     try {
-      const qfRes = await fetch(`${BASE_URL}/ai/quick-fix`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: data.title,
-          description: data.description,
-          category: data.category
-        })
+      const { data: qfData } = await publicPost('/ai/quick-fix', {
+        title: data.title,
+        description: data.description,
+        category: data.category
       });
-      const qfData = await qfRes.json();
       if (qfData.success && qfData.hasQuickFix && qfData.steps?.length > 0) {
         setQuickFixModal({
           open: true,

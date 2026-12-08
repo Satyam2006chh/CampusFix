@@ -6,7 +6,7 @@ import { StatusBadge } from '../components/StatusBadge.jsx';
 import Modal from '../components/Modal.jsx';
 import PasswordMeter from '../components/PasswordMeter.jsx';
 import AiCopilotDrawer from '../components/AiCopilotDrawer.jsx';
-import { BASE_URL, apiFetch } from '../api/client.js';
+import { apiFetch, logoutRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotification } from '../context/NotificationContext.jsx';
 import {
@@ -435,10 +435,7 @@ export default function AdminDashboard() {
   ]);
 
   const handleLogout = () => {
-    fetch(`${BASE_URL}/auth/logout`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` }
-    }).catch(() => {});
+    logoutRequest(token);
     clearSession();
     navigate('/login');
   };

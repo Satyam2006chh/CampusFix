@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BASE_URL } from '../api/client.js';
+import { publicPost } from '../api/client.js';
 import { ROLE_ROUTES, useAuth } from '../context/AuthContext.jsx';
 import AuthLeftPanel from '../components/AuthLeftPanel.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -126,15 +126,10 @@ export default function LoginPage() {
     setGoogleError('');
     setGoogleLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/auth/google`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential: response.credential })
-      });
-      const data = await res.json();
+      const { ok, data } = await publicPost('/auth/google', { credential: response.credential });
       setGoogleLoading(false);
 
-      if (!res.ok) {
+      if (!ok) {
         setGoogleError(data.message || 'Google sign-in failed. Use your @chitkara.edu.in account.');
         return;
       }
@@ -219,14 +214,13 @@ export default function LoginPage() {
     setLoginLoading(true);
     try {
       const roleToSend = selectedRole || 'student';
-      const response = await fetch(`${BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, role: roleToSend })
+      const { ok, data } = await publicPost('/auth/login', {
+        email: email.trim(),
+        password,
+        role: roleToSend
       });
-      const data = await response.json();
 
-      if (response.ok && data.token) {
+      if (ok && data.token) {
         const user = data.user;
         if (user.is_active === 0) {
           setLoginError('Account disabled by Admin.');
@@ -295,13 +289,8 @@ export default function LoginPage() {
     setForgotPhone(cleaned);
     setForgotLoading1(true);
     try {
-      const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleaned })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const { ok, data } = await publicPost('/auth/forgot-password', { phone: cleaned });
+      if (ok && data.success) {
         setForgotStep(2);
         setForgotError2('');
         setForgotOtp(['', '', '', '', '', '']);
@@ -326,13 +315,8 @@ export default function LoginPage() {
 
     setForgotLoading2(true);
     try {
-      const res = await fetch(`${BASE_URL}/auth/verify-reset-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: forgotPhone, otp })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const { ok, data } = await publicPost('/auth/verify-reset-otp', { phone: forgotPhone, otp });
+      if (ok && data.success) {
         if (forgotTimerRef.current) clearInterval(forgotTimerRef.current);
         setForgotStep(3);
         setNewPass('');
@@ -355,13 +339,8 @@ export default function LoginPage() {
     setResendText('Sending...');
     setForgotError2('');
     try {
-      const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: forgotPhone })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const { ok, data } = await publicPost('/auth/forgot-password', { phone: forgotPhone });
+      if (ok && data.success) {
         setResendText('Code Sent!');
         startForgotOtpCountdown(10 * 60);
         setForgotOtp(['', '', '', '', '', '']);
@@ -393,13 +372,11 @@ export default function LoginPage() {
     setForgotLoading3(true);
     setForgotBtnText3('Updating Password...');
     try {
-      const res = await fetch(`${BASE_URL}/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: forgotPhone, newPassword: newPass })
+      const { ok, data } = await publicPost('/auth/reset-password', {
+        phone: forgotPhone,
+        newPassword: newPass
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      if (ok && data.success) {
         setForgotBtnText3('✓ Updated! Returning to Sign In...');
         setForgotBtnSuccess3(true);
         setTimeout(() => {
