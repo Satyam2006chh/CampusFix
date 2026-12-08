@@ -43,6 +43,7 @@ export default function AdminDashboard() {
 
   // Overview + Complaints + Depts + Locations + Users
   const [overviewFiltDept, setOverviewFiltDept] = useState('');
+  const overviewFiltDeptRef = useRef('');
   const [overviewStats, setOverviewStats] = useState({ total: 0, pending: 0, inProgress: 0, resolved: 0 });
   const [deptStatsRows, setDeptStatsRows] = useState([]);
   const [blockStatsRows, setBlockStatsRows] = useState([]);
@@ -64,6 +65,7 @@ export default function AdminDashboard() {
 
   const [users, setUsers] = useState([]);
   const [userFiltRole, setUserFiltRole] = useState('');
+  const userFiltRoleRef = useRef('');
 
   // Head Attendance
   const [headAttRecords, setHeadAttRecords] = useState([]);
@@ -134,8 +136,7 @@ export default function AdminDashboard() {
   });
 
   // Data loaders
-  const loadStats = useCallback(
-    async (deptFilterVal = overviewFiltDept) => {
+  const loadStats = useCallback(async (deptFilterVal = overviewFiltDeptRef.current) => {
       try {
         let complaints = await apiFetch('/complaints');
         complaints = (complaints || []).filter((c) => c.source !== 'upvoted');
@@ -178,7 +179,7 @@ export default function AdminDashboard() {
         console.error(err);
       }
     },
-    [overviewFiltDept]
+    []
   );
 
   const loadAllComplaints = useCallback(async () => {
@@ -216,8 +217,7 @@ export default function AdminDashboard() {
     }
   }, []);
 
-  const loadUsers = useCallback(
-    async (roleVal = userFiltRole) => {
+  const loadUsers = useCallback(async (roleVal = userFiltRoleRef.current) => {
       try {
         const url = roleVal ? `/users?role=${roleVal}` : '/users';
         const [userData, depts] = await Promise.all([apiFetch(url), apiFetch('/departments')]);
@@ -226,9 +226,7 @@ export default function AdminDashboard() {
       } catch (err) {
         console.error(err);
       }
-    },
-    [userFiltRole]
-  );
+    }, []);
 
   const loadHeadAttendanceAnalytics = useCallback(async () => {
     try {
@@ -1895,6 +1893,7 @@ export default function AdminDashboard() {
               value={overviewFiltDept}
               onChange={(e) => {
                 const v = e.target.value;
+                overviewFiltDeptRef.current = v;
                 setOverviewFiltDept(v);
                 loadStats(v);
               }}
@@ -2503,6 +2502,7 @@ export default function AdminDashboard() {
               value={userFiltRole}
               onChange={(e) => {
                 const v = e.target.value;
+                userFiltRoleRef.current = v;
                 setUserFiltRole(v);
                 loadUsers(v);
               }}

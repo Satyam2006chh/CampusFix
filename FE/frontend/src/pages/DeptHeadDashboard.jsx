@@ -49,6 +49,7 @@ export default function DeptHeadDashboard() {
   const [complaintsData, setComplaintsData] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, inProgress: 0, closed: 0, reopened: 0, overdue: 0 });
   const [filterStatus, setFilterStatus] = useState('');
+  const filterStatusRef = useRef('');
   const [filterDate, setFilterDate] = useState('');
   const [employees, setEmployees] = useState([]);
 
@@ -101,7 +102,7 @@ export default function DeptHeadDashboard() {
   });
   const [psBasicError, setPsBasicError] = useState('');
 
-  const loadComplaintsAndStats = useCallback(async (dept = myDeptRef.current, statusFilt = filterStatus) => {
+  const loadComplaintsAndStats = useCallback(async (dept = myDeptRef.current, statusFilt = filterStatusRef.current) => {
     if (!dept) return;
     try {
       const allComplaints = await apiFetch('/complaints');
@@ -143,7 +144,7 @@ export default function DeptHeadDashboard() {
     } catch (err) {
       console.error(err);
     }
-  }, [filterStatus]);
+  }, []);
 
   const loadEmployees = useCallback(async (dept = myDeptRef.current) => {
     if (!dept) return;
@@ -1508,6 +1509,7 @@ export default function DeptHeadDashboard() {
               value={filterStatus}
               onChange={(e) => {
                 const val = e.target.value;
+                filterStatusRef.current = val;
                 setFilterStatus(val);
                 loadComplaintsAndStats(myDeptRef.current, val);
               }}

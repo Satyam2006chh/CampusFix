@@ -26,6 +26,7 @@ export default function EmployeeDashboard() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [deptInfo, setDeptInfo] = useState({ name: currentUser?.department_name || '', categoryTag: '' });
+  const categoryTagRef = useRef('');
 
   const [overviewStats, setOverviewStats] = useState({
     total: 0,
@@ -105,7 +106,7 @@ export default function EmployeeDashboard() {
   }, [stopBackgroundLocationCheck]);
 
   const loadOverviewStats = useCallback(
-    async (categoryTag = deptInfo.categoryTag) => {
+    async (categoryTag = categoryTagRef.current) => {
       if (!currentUser) return;
       try {
         const [complaints, attRecords] = await Promise.all([
@@ -143,7 +144,7 @@ export default function EmployeeDashboard() {
         console.error('loadOverviewStats', err);
       }
     },
-    [currentUser, deptInfo.categoryTag]
+    [currentUser]
   );
 
   const loadTasks = useCallback(async () => {
@@ -230,6 +231,7 @@ export default function EmployeeDashboard() {
           const dept = await apiFetch(`/departments/${currentUser.department_id}`);
           if (dept) {
             catTag = dept.category_tag || '';
+            categoryTagRef.current = catTag;
             setDeptInfo({ name: dept.name, categoryTag: catTag });
           }
         } catch {
