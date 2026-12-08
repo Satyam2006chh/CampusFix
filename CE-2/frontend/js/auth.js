@@ -1,16 +1,15 @@
 const BASE_URL = window.__API_BASE__ || (
-  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1')) && !window.location.port.includes('5000')
+  (window.location.origin.startsWith('http://localhost') || window.location.origin.startsWith('http://127.0.0.1'))
     ? 'http://localhost:5000/api'
-    : `${window.location.origin}/api`
+    : 'https://campusfix-q2ix.onrender.com/api'
 );
 const INTERNAL_COLLEGE_DOMAIN = 'chitkara.edu.in';
+const GOOGLE_CLIENT_ID = '909661334727-r6l3hh81129d8l9jfra856f7ok4pc7qs.apps.googleusercontent.com';
 
 let selectedRole = '';
-let forgotState = {
-  email: '',
-  otp: ''
-};
+let forgotState = { email: '', otp: '' };
 let forgotTimerInterval = null;
+let pendingGoogleUser = null; // stores google user data during profile completion
 
 const ROLE_CONFIG = {
   admin: {
@@ -45,32 +44,176 @@ const ROLE_CONFIG = {
 
 function showLogin(role) {
   selectedRole = role || 'student';
-  const cfg = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.student;
 
+  // Student uses Google Sign-In — show separate panel
+  if (selectedRole === 'student') {
+    hideAllPanels();
+    document.getElementById('studentGooglePanel').classList.remove('hidden');
+    // Initialize Google Sign-In button
+    setTimeout(initGoogleSignIn, 100);
+    return;
+  }
+
+  const cfg = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.admin;
   document.getElementById('loginRoleBadge').textContent = cfg.label;
   document.getElementById('loginTitle').textContent = cfg.title;
   document.getElementById('loginSubtitle').textContent = cfg.subtitle;
 
   const signupLink = document.getElementById('signupLink');
-  if (signupLink) signupLink.classList.toggle('hidden', !cfg.showSignup);
+  if (signupLink) signupLink.classList.add('hidden');
 
-  document.getElementById('portalSelect').classList.add('hidden');
-  const forgotPanel = document.getElementById('forgotPasswordPanel');
-  if (forgotPanel) forgotPanel.classList.add('hidden');
-
+  hideAllPanels();
   document.getElementById('loginPanel').classList.remove('hidden');
-
   document.getElementById('loginPassword').value = '';
   document.getElementById('loginError').classList.add('hidden');
 }
 
+function hideAllPanels() {
+  ['portalSelect','loginPanel','forgotPasswordPanel','studentGooglePanel','studentProfilePanel']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+}
+
 function showPortalSelect() {
+  hideAllPanels();
   document.getElementById('portalSelect').classList.remove('hidden');
-  document.getElementById('loginPanel').classList.add('hidden');
-  const forgotPanel = document.getElementById('forgotPasswordPanel');
-  if (forgotPanel) forgotPanel.classList.add('hidden');
   selectedRole = '';
   clearInterval(forgotTimerInterval);
+}
+
+// ─── GOOGLE SIGN-IN ───────────────────────────────────────────
+
+function initGoogleSignIn() {
+  const container = document.getElementById('gsiButtonContainer');
+  if (!container || !window.google) return;
+  container.innerHTML = '';
+
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true,
+  });
+
+  google.accounts.id.renderButton(container, {
+    theme: 'outline',
+    size: 'large',
+    width: container.offsetWidth || 360,
+    text: 'continue_with',
+    shape: 'rectangular',
+    logo_alignment: 'left',
+  });
+}
+
+async function handleGoogleCredential(response) {
+  const errorEl = document.getElementById('googleSignInError');
+  const loadingEl = document.getElementById('googleSignInLoading');
+  errorEl.classList.add('hidden');
+  loadingEl.classList.remove('hidden');
+
+  try {
+    const res = await fetch(`${BASE_URL}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+
+    const data = await res.json();
+
+    loadingEl.classList.add('hidden');
+
+    if (!res.ok) {
+      errorEl.textContent = data.message || 'Google sign-in failed. Use your @chitkara.edu.in account.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+
+    // Login complete — go to dashboard
+    sessionStorage.setItem('cf_token', data.token);
+    sessionStorage.setItem('cf_user', JSON.stringify(data.user));
+    sessionStorage.setItem('cf_role', 'student');
+    window.location.href = ROLE_CONFIG.student.redirect;
+
+  } catch (err) {
+    loadingEl.classList.add('hidden');
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.remove('hidden');
+  }
+}
+
+async function handleProfileCompletion(e) {
+  e.preventDefault();
+  const errorEl = document.getElementById('profileError');
+  const btn = document.getElementById('profileSubmitBtn');
+  const btnText = document.getElementById('profileSubmitBtnText');
+  errorEl.classList.add('hidden');
+
+  const roll_no = document.getElementById('profileRollNo').value.trim();
+  const department = document.getElementById('profileDept').value.trim();
+  const phone = document.getElementById('profilePhone').value.trim();
+
+  if (!roll_no || !department || !phone) {
+    errorEl.textContent = 'Please fill all three fields — Roll No, Department, and Phone.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  // Restore pendingGoogleUser from sessionStorage if lost (e.g. page navigation)
+  if (!pendingGoogleUser || !pendingGoogleUser.tempToken) {
+    const saved = sessionStorage.getItem('cf_pending_google');
+    if (saved) {
+      try { pendingGoogleUser = JSON.parse(saved); } catch {}
+    }
+  }
+
+  if (!pendingGoogleUser || !pendingGoogleUser.tempToken) {
+    errorEl.textContent = 'Google session expired. Please go back and sign in with Google again.';
+    errorEl.classList.remove('hidden');
+    // Show back button
+    hideAllPanels();
+    document.getElementById('studentGooglePanel').classList.remove('hidden');
+    return;
+  }
+
+  btnText.textContent = 'Saving...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${BASE_URL}/auth/google/complete-profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tempToken: pendingGoogleUser.tempToken,
+        roll_no,
+        department,
+        phone,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorEl.textContent = data.message || 'Failed to save profile.';
+      errorEl.classList.remove('hidden');
+      btnText.textContent = 'Save & Go to Dashboard →';
+      btn.disabled = false;
+      return;
+    }
+
+    sessionStorage.removeItem('cf_pending_google');
+    sessionStorage.setItem('cf_token', data.token);
+    sessionStorage.setItem('cf_user', JSON.stringify(data.user));
+    sessionStorage.setItem('cf_role', 'student');
+    window.location.href = ROLE_CONFIG.student.redirect;
+
+  } catch (err) {
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.remove('hidden');
+    btnText.textContent = 'Save & Go to Dashboard →';
+    btn.disabled = false;
+  }
 }
 
 function togglePassword() {
@@ -180,23 +323,22 @@ function backToLoginFromForgot() {
 async function handleSendForgotOtp(e) {
   e.preventDefault();
 
-  const emailInput = document.getElementById('forgotEmail');
-  const email = emailInput.value.trim().toLowerCase();
-  const domainCard = document.getElementById('forgotDomainCard');
+  const phoneInput = document.getElementById('forgotEmail'); // field id kept same
+  const phone = phoneInput.value.trim().replace(/\D/g, '');
   const errorEl = document.getElementById('forgotError1');
   const submitBtn = document.getElementById('forgotSubmitBtn1');
   const btnText = document.getElementById('forgotSubmitBtnText1');
 
-  domainCard.classList.add('hidden');
+  document.getElementById('forgotDomainCard').classList.add('hidden');
   errorEl.classList.add('hidden');
 
-  // Check college domain internally
-  if (!email.endsWith('@' + INTERNAL_COLLEGE_DOMAIN)) {
-    domainCard.classList.remove('hidden');
+  if (!phone || phone.length < 10) {
+    errorEl.textContent = 'Please enter a valid 10-digit phone number.';
+    errorEl.classList.remove('hidden');
     return;
   }
 
-  forgotState.email = email;
+  forgotState.email = phone; // reuse forgotState.email field to store phone
   btnText.textContent = 'Sending Verification Code...';
   submitBtn.disabled = true;
 
@@ -204,16 +346,15 @@ async function handleSendForgotOtp(e) {
     const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
+      body: JSON.stringify({ phone })
     });
 
     const data = await res.json();
 
     if (res.ok && data.success) {
-      // Transition to Step 2: OTP screen
       document.getElementById('forgotStep1').classList.add('hidden');
       document.getElementById('forgotStep2').classList.remove('hidden');
-      document.getElementById('forgotTargetEmail').textContent = email;
+      document.getElementById('forgotTargetEmail').textContent = '+91' + phone;
       document.getElementById('forgotError2').classList.add('hidden');
 
       const boxes = document.querySelectorAll('#forgotOtpBoxes .otp-box');
@@ -223,12 +364,8 @@ async function handleSendForgotOtp(e) {
       setupForgotOtpBoxInputs();
       startForgotOtpCountdown(10 * 60);
     } else {
-      if (data.code === 'DOMAIN_BLOCKED') {
-        domainCard.classList.remove('hidden');
-      } else {
-        errorEl.textContent = data.message || 'Failed to send reset code.';
-        errorEl.classList.remove('hidden');
-      }
+      errorEl.textContent = data.message || 'Failed to send reset code.';
+      errorEl.classList.remove('hidden');
     }
   } catch (err) {
     errorEl.textContent = 'Network error. Could not connect to the backend server.';
@@ -338,7 +475,7 @@ async function handleVerifyForgotOtp() {
     const res = await fetch(`${BASE_URL}/auth/verify-reset-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: forgotState.email, otp })
+      body: JSON.stringify({ phone: forgotState.email, otp })
     });
 
     const data = await res.json();
@@ -379,7 +516,7 @@ async function resendForgotOtp() {
     const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: forgotState.email })
+      body: JSON.stringify({ phone: forgotState.email })
     });
     const data = await res.json();
 
@@ -435,10 +572,7 @@ async function handleResetPassword(e) {
     const res = await fetch(`${BASE_URL}/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: forgotState.email,
-        newPassword: newPass
-      })
+      body: JSON.stringify({ phone: forgotState.email, newPassword: newPass })
     });
 
     const data = await res.json();

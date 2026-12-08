@@ -783,6 +783,14 @@ async function submitPayslip(e) {
   };
 
   try {
+    // Check for duplicate: same employee, month, year
+    const existing = await apiFetch(`/payslips?employee_id=${empId}`);
+    const duplicate = (existing || []).find(s => s.month === month && s.year === year);
+    if (duplicate) {
+      showCustomAlert('Already Generated', `A payslip for ${empName} for ${MONTHS_DH[month-1]} ${year} already exists. Delete it first if you need to regenerate.`);
+      return;
+    }
+
     await apiFetch('/payslips', { method: 'POST', body: JSON.stringify(payload) });
     closePayslipModal();
     loadDeptPayslips();
