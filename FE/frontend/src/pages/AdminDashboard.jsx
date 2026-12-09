@@ -2029,7 +2029,7 @@ export default function AdminDashboard() {
               onClick={loadComplaintTriageAdmin}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', padding: '8px 14px' }}
             >
-              <span className="ai-sparkle-icon">✨</span> AI Safety Triage
+              <span className="ai-sparkle-icon">⚡</span> AI Safety Triage
             </button>
           </div>
 
@@ -2050,10 +2050,9 @@ export default function AdminDashboard() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '1.15rem' }}>🚨</span>
                 <div>
                   <span style={{ fontWeight: 700, color: 'var(--danger)', fontSize: '0.86rem' }} id="aiRadarTitle">
-                    🚨 {radarInfo.hazardCount} Safety Hazard Ticket{radarInfo.hazardCount > 1 ? 's' : ''} Flagged
+                    {radarInfo.hazardCount} Safety Hazard Ticket{radarInfo.hazardCount > 1 ? 's' : ''} Flagged
                   </span>
                   <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }} id="aiRadarSubtitle">
                     {radarInfo.escalationCount} ticket(s) contain potential safety hazards (sparks, smoke, or water risks).
@@ -2065,18 +2064,10 @@ export default function AdminDashboard() {
                   className="btn-ghost"
                   id="btnFilterHazards"
                   type="button"
-                  onClick={() => setFilterOnlyHazardsMode(true)}
+                  onClick={() => setFilterOnlyHazardsMode((prev) => !prev)}
                   style={{ padding: '6px 12px', fontSize: '0.8rem', borderColor: 'rgba(239,68,68,0.3)', color: 'var(--danger)' }}
                 >
-                  Show Flagged Only
-                </button>
-                <button
-                  className="btn-ghost"
-                  type="button"
-                  onClick={() => setFilterOnlyHazardsMode(false)}
-                  style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-                >
-                  Show All
+                  {filterOnlyHazardsMode ? 'Show All' : 'Show Flagged Only'}
                 </button>
               </div>
             </div>
@@ -2223,7 +2214,12 @@ export default function AdminDashboard() {
               <p style={{ color: 'var(--text-muted)', padding: '24px', textAlign: 'center' }}>No departments yet.</p>
             ) : (
               allDepts.map((d) => {
-                const head = deptHeads.find((u) => u.department_id == d.id);
+                const head = deptHeads.find((u) => {
+                  const dId = u.department_id && typeof u.department_id === 'object'
+                    ? String(u.department_id.id || u.department_id._id || '')
+                    : String(u.department_id || '');
+                  return dId === String(d.id || d._id || '');
+                });
                 const totalComplaints = deptRawComplaints.filter(
                   (c) => c.category && c.category.toLowerCase() === d.category_tag.toLowerCase()
                 ).length;
@@ -3294,7 +3290,7 @@ export default function AdminDashboard() {
                   <line x1="12" y1="5" x2="12" y2="19" />
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
-                + Issue Head Payslip
+                Issue Head Payslip
               </button>
             </div>
           </div>

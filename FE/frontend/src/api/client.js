@@ -1,14 +1,6 @@
-const DEFAULT_BASE_URL =
-  typeof window !== 'undefined' &&
-  (window.location.origin.startsWith('http://localhost') ||
-    window.location.origin.startsWith('http://127.0.0.1'))
-    ? 'http://localhost:5000/api'
-    : 'https://campusfix-q2ix.onrender.com/api';
-
-export const BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' && window.__API_BASE__) ||
-  DEFAULT_BASE_URL;
+// Always use relative /api so Vite proxy handles it in dev,
+// and the same origin works in production.
+export const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 export async function publicPost(endpoint, body) {
   const response = await fetch(`${BASE_URL}${endpoint}`, {

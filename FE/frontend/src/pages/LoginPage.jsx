@@ -161,9 +161,9 @@ export default function LoginPage() {
           cancel_on_tap_outside: true
         });
         window.google.accounts.id.renderButton(container, {
-          theme: 'outline',
+          theme: 'filled_black',
           size: 'large',
-          width: container.offsetWidth || 360,
+          width: container.offsetWidth || 380,
           text: 'continue_with',
           shape: 'rectangular',
           logo_alignment: 'left'
@@ -816,7 +816,28 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <div id="gsiButtonContainer" ref={gsiContainerRef} style={{ width: '100%', display: 'flex', justifyContent: 'center' }} />
+              <div
+                style={{
+                  width: '100%',
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  background: '#18181b',
+                  border: '1px solid rgba(99,102,241,0.25)',
+                  padding: '4px',
+                }}
+              >
+                <div
+                  id="gsiButtonContainer"
+                  ref={gsiContainerRef}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    colorScheme: 'dark',
+                    minHeight: '52px',
+                  }}
+                />
+              </div>
 
               <div style={{ marginTop: '16px', textAlign: 'center' }}>
                 {googleLoading && (

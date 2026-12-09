@@ -178,9 +178,16 @@ const logout = (req, res) => res.json({ message: 'Logged out successfully' });
 // @desc    Get current user
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).populate('department_id', 'name category_tag');
+    const user = await User.findById(req.user._id).populate('department_id', 'name category_tag').lean();
     if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
+    const dept = user.department_id;
+    res.json({
+      ...user,
+      id: user._id,
+      department_id: dept && typeof dept === 'object' && dept._id
+        ? { ...dept, id: dept._id }
+        : dept,
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
