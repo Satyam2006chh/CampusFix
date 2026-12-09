@@ -303,15 +303,13 @@ GET    /api/ai/admin/payroll-audit       AI payroll anomaly detection
 
 ## Team
 
-> Built at the **Department of Computer Science & Engineering, Chitkara University, Rajpura — 2026**
+> "Our aim is to eliminate the broken, invisible complaint system at Indian universities and replace it with a transparent, accountable, and data-driven platform where every campus issue gets reported, tracked, assigned, and resolved — with full visibility for everyone involved."
 
 <div align="center">
 
-| Name |
-|------|
-| **Satyam Chhabra** |
-| **Saksham Sharma** |
-| **Ramandeep Bansal** |
+**Satyam Chhabra &nbsp;·&nbsp; Saksham Sharma &nbsp;·&nbsp; Ramandeep Bansal**
+
+*Department of Computer Science & Engineering, Chitkara University, Rajpura — 2026*
 
 </div>
 
