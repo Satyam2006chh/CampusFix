@@ -10,7 +10,14 @@ connectDB();
 const app = express();
 
 // ─── Middleware ───────────────────────────────────────────────
-app.use(cors());
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'https://campus-fix-inky-kappa.vercel.app'
+  ],
+  credentials: true
+}));
 app.use(express.json());
 
 // ─── Serve Frontend Static Files ─────────────────────────────
