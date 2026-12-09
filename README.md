@@ -6,7 +6,7 @@
   <path d="M23.5 14.5C22.1 13.1 20.1 12.7 18.3 13.5L20.8 16L19.5 17.3L17 14.8C16.2 16.6 16.6 18.6 18 20C19.2 21.2 20.9 21.6 22.5 21.1L25.5 24.1C25.9 24.5 26.5 24.5 26.9 24.1C27.3 23.7 27.3 23.1 26.9 22.7L23.9 19.7C24.4 18.1 24 16.4 23.5 14.5Z" fill="white"/>
 </svg>
 
-# 🏫 CampusFix
+# CampusFix
 
 ### Campus Issue Management System
 
@@ -20,13 +20,13 @@
 [![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 
-**[🚀 Live Demo](https://campus-fix-inky-kappa.vercel.app)** &nbsp;|&nbsp; **[🔗 Backend API](https://campusfix-q2ix.onrender.com/api)** &nbsp;|&nbsp; **[📂 GitHub](https://github.com/Satyam2006chh/CampusFix)**
+**[Live Demo](https://campus-fix-inky-kappa.vercel.app)** &nbsp;|&nbsp; **[Backend API](https://campusfix-q2ix.onrender.com/api)** &nbsp;|&nbsp; **[GitHub](https://github.com/Satyam2006chh/CampusFix)**
 
 </div>
 
 ---
 
-## 🔍 What is CampusFix?
+## What is CampusFix?
 
 **CampusFix** is a full-stack, production-deployed campus infrastructure management platform designed to digitize and streamline the entire lifecycle of campus maintenance at Chitkara University.
 
@@ -36,24 +36,24 @@ It replaces the broken, informal complaint system — where students verbally re
 
 ---
 
-## ❌ Problem Statement
+## Problem Statement
 
 Campus infrastructure management at most Indian universities — including Chitkara University — operates on a completely informal, unstructured system that consistently fails everyone involved:
 
-- 📢 **No formal reporting channel** — Students report problems verbally to wardens or faculty. With hundreds of active issues, complaints are forgotten, misrouted, or simply ignored
-- 🔍 **Zero visibility** — After filing a complaint, students have no way to track its status, know who is handling it, or when it will be resolved
-- 🔀 **No clear responsibility chain** — Students don't know whether to approach the warden, electrical department, IT team, or maintenance — each issue requires guessing the right contact
-- ♻️ **Duplicate complaints** — Multiple students facing the same issue each file separate complaints, flooding the system with redundant tickets
-- ⏰ **No deadlines or SLAs** — A complaint can remain open for weeks with zero consequences for any party
-- 📊 **No analytics for administration** — No centralized view of issue trends, underperforming departments, or location hotspots
-- 🕒 **No employee management** — Attendance is untracked, leaves have no approval workflow, and salaries have no digital record
-- 📍 **Attendance fraud** — Without location verification, employees can mark attendance from anywhere
+- **No formal reporting channel** — Students report problems verbally to wardens or faculty. With hundreds of active issues, complaints are forgotten, misrouted, or simply ignored
+- **Zero visibility** — After filing a complaint, students have no way to track its status, know who is handling it, or when it will be resolved
+- **No clear responsibility chain** — Students don't know whether to approach the warden, electrical department, IT team, or maintenance — each issue requires guessing the right contact
+- **Duplicate complaints** — Multiple students facing the same issue each file separate complaints, flooding the system with redundant tickets
+- **No deadlines or SLAs** — A complaint can remain open for weeks with zero consequences for any party
+- **No analytics for administration** — No centralized view of issue trends, underperforming departments, or location hotspots
+- **No employee management** — Attendance is untracked, leaves have no approval workflow, and salaries have no digital record
+- **Attendance fraud** — Without location verification, employees can mark attendance from anywhere
 
 ---
 
-## ✅ What We Built — Features
+## What We Built — Features
 
-### 🎓 Student Portal
+### Student Portal
 - **OTP-verified registration** — Only `@chitkara.edu.in` email IDs are allowed; phone OTP via Twilio SMS prevents fake registrations
 - **Google Sign-In** — Students can sign in instantly using their Chitkara Google account
 - **Structured complaint filing** — Select category, exact campus location (Block → Floor → Room), urgency level, and description
@@ -62,7 +62,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 - **Student-controlled closure** — Only the reporter can close a complaint; unsatisfied students can reopen with a reason
 - **Forgot password via OTP** — Phone-based password reset without email dependency
 
-### 👷 Employee Portal
+### Employee Portal
 - **Task management** — View all assigned complaints with urgency, location, deadline, and status
 - **GPS-verified clock in/out** — Attendance is only allowed within **500 metres of Chitkara University campus** (30.5094° N, 76.6566° E)
 - **Punctuality tracking** — On Time (before 9:00 AM), Slightly Late (9:00–9:30 AM), Late (after 9:30 AM)
@@ -70,7 +70,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 - **Leave management** — Apply for Sick, Casual, Annual, or Emergency leave with instant routing to department head
 - **Digital payslips** — View and download monthly payslips as printable PDFs
 
-### 🏢 Department Head Portal
+### Department Head Portal
 - **Complaint assignment** — Assign complaints to specific employees, set deadlines, and track resolution
 - **Staff management** — Add, edit, or remove employees in the department
 - **Staff attendance analytics** — Full attendance log filterable by employee and date with geofence audit status
@@ -78,7 +78,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 - **Leave approval** — Approve or reject staff leave requests in real time
 - **Payroll generation** — Generate monthly payslips with basic salary, allowances, and deductions; net salary auto-calculated
 
-### 🛡️ Admin Portal
+### Admin Portal
 - **Campus-wide analytics** — Total, pending, in-progress, resolved, reopened, and overdue complaints by department and location
 - **AI-powered daily briefing** — Groq AI synthesizes live MongoDB data into an executive summary covering complaint trends, department performance, infrastructure hotspots, and attendance compliance
 - **AI Safety Triage** — Automatically flags safety hazard complaints (sparks, smoke, water risks) and allows one-click priority escalation
@@ -90,7 +90,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 ### Frontend
 | Technology | Purpose |
@@ -124,7 +124,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 
 ---
 
-## 🗺️ System Flow
+## System Flow
 
 ```mermaid
 flowchart TD
@@ -158,7 +158,7 @@ flowchart TD
 
     U --> A2([Student])
     A2 --> V{Issue Actually Fixed?}
-    V -- Yes --> W[Status: Closed ✅]
+    V -- Yes --> W[Status: Closed]
     V -- No --> X[Reopen with Reason]
     X --> I
 
@@ -174,7 +174,7 @@ flowchart TD
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 ### Homepage
 ![Homepage](CE-2/Screenshots/1.png)
@@ -202,7 +202,7 @@ flowchart TD
 
 ---
 
-## 🚀 Getting Started (Local)
+## Getting Started (Local)
 
 ### Prerequisites
 - Node.js 18+
@@ -228,7 +228,6 @@ npm run dev
 ```bash
 cd ../frontend
 npm install
-# .env already has VITE_API_URL=/api (uses Vite proxy)
 npm run dev
 # Runs on http://localhost:5173
 ```
@@ -241,7 +240,7 @@ npm run seed
 
 ---
 
-## 🔑 Default Login Credentials
+## Default Login Credentials
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -255,7 +254,7 @@ npm run seed
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 ```
 POST   /api/auth/login                   Authenticate any user role
@@ -302,17 +301,17 @@ GET    /api/ai/admin/payroll-audit       AI payroll anomaly detection
 
 ---
 
-## 👥 Team
+## Team
 
 > Built at the **Department of Computer Science & Engineering, Chitkara University, Rajpura — 2026**
 
 <div align="center">
 
-| 👨‍💻 Name | 🛠️ Contributions |
-|-----------|-----------------|
-| **Satyam Chhabra** | Backend Architecture · Employee Portal · OTP Integration · Twilio SMS · Render Deployment |
-| **Saksham Sharma** | Student Portal · OTP Registration Flow · Forgot Password · Frontend Integration · Vercel Deployment |
-| **Ramandeep Bansal** | Admin Portal · AI Features (Groq) · MongoDB Schema Design · Department Head Portal · Analytics |
+| Name |
+|------|
+| **Satyam Chhabra** |
+| **Saksham Sharma** |
+| **Ramandeep Bansal** |
 
 </div>
 
@@ -320,8 +319,6 @@ GET    /api/ai/admin/payroll-audit       AI payroll anomaly detection
 
 <div align="center">
 
-**🏫 CampusFix** — *Centralized. Transparent. Accountable.*
-
-*Turning campus complaints into resolved issues — fast.*
+**CampusFix** — *Centralized. Transparent. Accountable.*
 
 </div>
