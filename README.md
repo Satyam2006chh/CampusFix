@@ -110,7 +110,6 @@ Campus infrastructure management at most Indian universities — including Chitk
 | **Mongoose 8.x** | ODM — schema validation and querying |
 | **JSON Web Token** | Stateless authentication |
 | **bcryptjs** | Password hashing |
-| **Twilio Verify API** | OTP SMS delivery for registration and password reset |
 | **Groq AI API** | LLM-powered admin briefings and triage |
 | **Google Auth Library** | Server-side Google token verification |
 
@@ -129,9 +128,7 @@ Campus infrastructure management at most Indian universities — including Chitk
 ```mermaid
 flowchart TD
     A([Student]) --> B[Register with chitkara.edu.in email]
-    B --> C{OTP Verified?}
-    C -- No --> B
-    C -- Yes --> D[Student Dashboard]
+    B --> D[Student Dashboard via Google Sign-In]
 
     D --> E[File Complaint\nCategory + Location + Urgency]
     E --> F{Duplicate Exists?}
@@ -165,7 +162,6 @@ flowchart TD
     style W fill:#059669,color:#fff
     style O fill:#dc2626,color:#fff
     style S fill:#d97706,color:#fff
-    style C fill:#4f46e5,color:#fff
     style F fill:#4f46e5,color:#fff
     style V fill:#4f46e5,color:#fff
     style N fill:#4f46e5,color:#fff
@@ -196,9 +192,6 @@ flowchart TD
 
 ### Admin Dashboard
 ![Admin Dashboard](CE-2/Screenshots/8.png)
-
-### OTP Verified Registration
-![OTP Registration](CE-2/Screenshots/9.png)
 
 ---
 
@@ -258,11 +251,7 @@ npm run seed
 
 ```
 POST   /api/auth/login                   Authenticate any user role
-POST   /api/auth/send-registration-otp   Send OTP to chitkara.edu.in phone
-POST   /api/auth/verify-and-register     Verify OTP and create student account
 POST   /api/auth/google                  Google OAuth student sign-in
-POST   /api/auth/forgot-password         Send password reset OTP
-POST   /api/auth/reset-password          Set new password after OTP verification
 
 GET    /api/complaints                   List complaints with filters
 POST   /api/complaints                   File a new complaint
@@ -320,3 +309,4 @@ GET    /api/ai/admin/payroll-audit       AI payroll anomaly detection
 **CampusFix** — *Centralized. Transparent. Accountable.*
 
 </div>
+
